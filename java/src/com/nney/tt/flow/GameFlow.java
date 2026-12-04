@@ -184,7 +184,7 @@ public final class GameFlow implements Launcher {
 		showText(co, Texts.THANKS_1, 140, false);
 		showText(co, Texts.THANKS_2, 140, false);
 		showText(co, Texts.THANKS_3, 140, false);
-		showText(co, Texts.highScores(highScores, null, null), 200, false);
+		showText(co, Texts.highScores(highScores), 200, false);
 		// clearscreen_text: a moment with nothing, then done_level
 		for (int f = 0; f < 4; f++) {
 			drainKeys();
@@ -381,8 +381,8 @@ public final class GameFlow implements Launcher {
 				if (finished) e.initials = typed.toString();
 
 				String cursor = finished ? "" : (f / 8) % 2 == 0 ? String.valueOf(letters.charAt(choice)) : " ";
-				String markup = finished ? Texts.highScores(highScores, e, null)
-						: Texts.enterInitials(highScores, e, typed + cursor);
+				// (HSdone: "enter your name" stays up with the finished table)
+				String markup = Texts.enterInitials(highScores, e, finished ? null : typed + cursor);
 				if (!markup.equals(shown)) {
 					if (text != null) text.close();
 					text = new ScreenText(gc, font, markup);

@@ -50,6 +50,18 @@ public class OsdParser {
 			else if (cmd.equals("hp")) {
 				td.setHorizontalPadding(i(param));
 			}
+			else if (cmd.equals("y")) {
+				td.setY(i(param));
+			}
+			else if (cmd.equals("x")) {
+				td.setX(i(param));
+			}
+			else if (cmd.equals("lh")) {
+				td.setLineHeight(i(param));
+			}
+			else if (cmd.equals("ctr")) {
+				td.centre();
+			}
 			else {
 				assert false : "Unknown command:" + cmd;
 			}

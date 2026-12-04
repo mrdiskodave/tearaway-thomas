@@ -7,7 +7,8 @@ import com.nney.tt.osd.OsdParser;
 import com.nney.tt.osd.StatusScreen;
 
 /**
- * A screenful of text in the game's markup (see {@link OsdParser}), centred.
+ * A screenful of text in the game's markup (see {@link OsdParser}): centred,
+ * or at fixed places on the original's screen once it uses [y].
  */
 final class ScreenText implements Disposable {
 	private final StatusScreen ss;

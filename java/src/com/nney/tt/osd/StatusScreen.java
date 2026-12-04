@@ -1,5 +1,7 @@
 package com.nney.tt.osd;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Stack;
 
 import com.nney.tt.gfx.Colours;
@@ -41,6 +43,101 @@ public class StatusScreen implements Disposable, TextDest {
 	private int gridPosY;
 
 	private MessageWriter mw;
+
+	// ---------------------------------------------------------------------------
+	// FIXED PLACES ([y], [x], [lh], [ctr]): as print_char in s195
+
+	/** The original's screen. A fixed-place page goes on it, in the middle of ours. */
+	private static final int ORIGINAL_WIDTH = 288;
+	private static final int ORIGINAL_HEIGHT = 256;
+
+	/** FRcr in s195: each new line is 13 pixels down. */
+	private static final int ORIGINAL_LINE_HEIGHT = 13;
+
+	/** A piece of text at a fixed place. */
+	private static final class Placed {
+		final PreText text;
+		final int kern;
+		final int y;
+		/** In pixels, or -1 to carry on from the end of the piece before. */
+		final int x;
+		final boolean centred;
+
+		Placed(PreText text, int kern, int y, int x, boolean centred) {
+			this.text = text;
+			this.kern = kern;
+			this.y = y;
+			this.x = x;
+			this.centred = centred;
+		}
+	}
+
+	/** The fixed-place text, or <code>null</code> for a block in the middle. */
+	private List<Placed> placed;
+	private int placedY;
+	private int placedX = -1;
+	private boolean placedCentre;
+	private int lineHeight = ORIGINAL_LINE_HEIGHT;
+
+	@Override
+	public void setY(int y) {
+		if (placed == null) placed = new ArrayList<>();
+		placedY = y;
+	}
+
+	@Override
+	public void setX(int x) {
+		mustBePlaced();
+		placedX = x * 2;
+	}
+
+	@Override
+	public void setLineHeight(int h) {
+		mustBePlaced();
+		lineHeight = h;
+	}
+
+	@Override
+	public void centre() {
+		mustBePlaced();
+		placedCentre = true;
+	}
+
+	private void mustBePlaced() {
+		if (placed == null) throw new IllegalStateException("Fixed places start with [y]");
+	}
+
+	private void mustNotBePlaced() {
+		if (placed != null) throw new IllegalStateException("Not on a page of fixed places");
+	}
+
+	private void addPlacedText(String text) {
+		if (text.length() == 0) return;
+		PreText p = new PreText(font, currentCol, currentKern, text);
+		unrendered.add(p);
+		placed.add(new Placed(p, currentKern, placedY, placedX, placedCentre));
+		placedX = -1;
+		placedCentre = false;
+	}
+
+	/**
+	 * Each piece where it was put, or after the one before (print_char moves on
+	 * by a character's width and the kern after every character, the last
+	 * one included). Centred pieces are centred as FRcentre does it.
+	 */
+	private void drawPlaced() {
+		int ox = (gc.screenWidth() - ORIGINAL_WIDTH) / 2;
+		int oy = (gc.screenHeight() - ORIGINAL_HEIGHT) / 2;
+		int cursor = 0;
+		for (Placed p : placed) {
+			int w = p.text.width();
+			int x = p.centred ? ORIGINAL_WIDTH / 2 - w / 2 : p.x >= 0 ? p.x : cursor;
+			p.text.draw(ox + x, oy + p.y);
+			cursor = x + w + p.kern;
+		}
+	}
+
+	// ---------------------------------------------------------------------------
 
 	class MessageWriter {
 		private final ColComponent message;
@@ -133,6 +230,10 @@ public class StatusScreen implements Disposable, TextDest {
 	}
 
 	void draw() {
+		if (placed != null) {
+			drawPlaced();
+			return;
+		}
 		int w = message.width();
 		int h = message.height();
 		int x = (gc.screenWidth() - w) / 2;
@@ -182,26 +283,31 @@ public class StatusScreen implements Disposable, TextDest {
 
 	@Override
 	public void addTable(int w, int h) {
+		mustNotBePlaced();
 		getMw().addTable(w, h);
 	}
 
 	@Override
 	public void addText(String text) {
-		getMw().addText(text);
+		if (placed != null) addPlacedText(text);
+		else getMw().addText(text);
 	}
 
 	@Override
 	public void addCr() {
-		getMw().addCr();
+		if (placed != null) placedY += lineHeight;
+		else getMw().addCr();
 	}
 
 	@Override
 	public void addParagraph() {
+		mustNotBePlaced();
 		getMw().addParagraph();
 	}
 
 	@Override
 	public void addAdv(int size) {
+		mustNotBePlaced();
 		getMw().addAdv(size);
 	}
 

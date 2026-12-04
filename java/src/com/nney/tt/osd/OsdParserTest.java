@@ -45,6 +45,18 @@ public class OsdParserTest extends TestCase {
 		send("hello[t3,7][e][e]", m);
 	}
 
+	public void testFixedPlaces() throws Exception {
+		Mock<TextDest> m = Mock.mock(TextDest.class);
+		m.expect().setY(35);
+		m.expect().centre();
+		m.expect().addText("hi");
+		m.expect().setLineHeight(13);
+		m.expect().setX(27);
+		m.expect().setCol(0);
+		m.expect().addText("1.");
+		send("[y35][ctr]hi[lh13][x27][c0]1.", m);
+	}
+
 	private void send(String input, Mock<TextDest> m) {
 		OsdParser p = new OsdParser(m.test());
 		p.parse(input);

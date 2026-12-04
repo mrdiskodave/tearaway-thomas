@@ -34,35 +34,45 @@ final class Texts {
 
 	static final String THANKS_3 = thanks("james warner", "wez ditch", "edward roller", "julian lorkin");
 
-	/**
-	 * The high score table.
-	 *
-	 * @param highlight
-	 *            An entry to show in green (a new one), or <code>null</code>.
-	 * @param pendingInitials
-	 *            What to show as the highlighted entry's initials while they
-	 *            are being typed, or <code>null</code> to show the real ones.
-	 */
-	static String highScores(HighScores hs, HighScores.Entry highlight, String pendingInitials) {
-		List<HighScores.Entry> es = hs.entries();
-		StringBuilder sb = new StringBuilder("[c4][k1]hi-scores[k][p][t3,");
-		sb.append(es.size()).append("][hp25]");
-		for (int i = 0; i < es.size(); i++) {
-			HighScores.Entry e = es.get(i);
-			boolean mine = e == highlight;
-			String initials = mine && pendingInitials != null ? pendingInitials : e.initials;
-			if (initials.isEmpty()) initials = " ";
-			sb.append("[c0]").append(i + 1).append(".[e]");
-			sb.append(mine ? "[c2]" : "[c5]").append(String.format("%07d", e.score)).append("[e]");
-			sb.append(mine ? "[c2]" : "[c4]").append(initials).append("[e]");
-		}
-		return sb.toString();
+	/** The high score table, as in the title sequence. */
+	static String highScores(HighScores hs) {
+		return highScoreTable(hs, null, null, null);
 	}
 
+	/**
+	 * The table with "enter your name" under it, while a new entry's name is
+	 * entered and for a moment after (HSstart and HSdone in s195).
+	 *
+	 * @param soFar
+	 *            What to show as the new entry's initials while they are being
+	 *            entered, or <code>null</code> to show the real ones.
+	 */
 	static String enterInitials(HighScores hs, HighScores.Entry e, String soFar) {
-		return "[c2]well done![p][c0]enter your name[n]" //
-				+ "[c5]type it, or up and down then jump[p]" //
-				+ highScores(hs, e, soFar);
+		return highScoreTable(hs, e, soFar, "enter your name");
+	}
+
+	/**
+	 * hst_template and draw_HST in s195, place for place: the title centred on
+	 * line 35, a row every 13 lines from line 60, the numbers at column 27
+	 * ("10." two characters further left), each score in 8 digits at column 46
+	 * and its initials two spaces after. Any extra words go centred two lines
+	 * below the table.
+	 */
+	private static String highScoreTable(HighScores hs, HighScores.Entry pending, String pendingInitials,
+			String extra) {
+		List<HighScores.Entry> es = hs.entries();
+		StringBuilder sb = new StringBuilder("[y35][k5][c4][ctr]hi-scores[k1][y60][lh13]");
+		for (int i = 0; i < es.size(); i++) {
+			HighScores.Entry e = es.get(i);
+			String number = (i + 1) + ".";
+			String initials = e == pending && pendingInitials != null ? pendingInitials : e.initials;
+			if (i != 0) sb.append("[n]");
+			sb.append("[x").append(27 - 6 * (number.length() - 2)).append("][c0]").append(number);
+			sb.append("[x46][c5]").append(String.format("%08d", e.score)).append("  ");
+			sb.append("[c4]").append(initials);
+		}
+		if (extra != null) sb.append("[n][n][c4][ctr]").append(extra);
+		return sb.toString();
 	}
 
 	/** comp1_text to comp9_text. */
