@@ -1261,16 +1261,18 @@ public class World implements AlienServices, Disposable {
 				gc.fillRectangle(0, 0, gc.screenWidth(), gc.screenHeight(), 0xff000000);
 				logo.drawByHandle(cx, cy, false);
 			};
+			ScreenFire fire = new ScreenFire();
 			int f = 0;
 			for (; f < FADE_FRAMES; f++) {
 				final int dark = FADE_FRAMES - 1 - f;
+				fire.pressed(); // (notices fire being up while it fades in)
 				frame(() -> {
 					draw.run();
 					darken(dark);
 				});
 			}
 			// (logo_timer: 3 seconds from when it went up)
-			for (; f < 3 * Const.FPS && !fireHeld(); f++) {
+			for (; f < 3 * Const.FPS && !fire.pressed(); f++) {
 				frame(draw);
 			}
 			fadeToBlack(draw);
@@ -1319,10 +1321,6 @@ public class World implements AlienServices, Disposable {
 		createStatusScreen(mode.introText());
 		Runnable draw = this::drawLiveText;
 		collisionDetection = false;
-		// a press left over from before doesn't count
-		while (fireHeld()) {
-			frame(draw);
-		}
 		waitForFire(-1, draw);
 		collisionDetection = true;
 	}
@@ -1697,10 +1695,13 @@ public class World implements AlienServices, Disposable {
 		}
 		else {
 			createStatusScreen(mode.successMessage());
+			// (one screen: the press that cuts the pause short skips the
+			// counting too, as in the original)
+			ScreenFire screenFire = new ScreenFire();
 			boolean fire = false;
 			for (int f = 0; f < 150 && !fire; f++) {
 				frame(draw);
-				fire = fireHeld();
+				fire = screenFire.pressed();
 			}
 			int seconds = timeRemainingInFrames / Const.FPS;
 			while (!fire && seconds > 0) {
@@ -1709,11 +1710,11 @@ public class World implements AlienServices, Disposable {
 				playSoundEffect("tink");
 				timeRemainingInFrames = seconds * Const.FPS;
 				frame(draw);
-				fire = fireHeld();
+				fire = screenFire.pressed();
 			}
 			awardScore(seconds * 10, null);
 			timeRemainingInFrames = 0;
-			waitForFire(WAIT4FIRE, draw);
+			waitForFire(WAIT4FIRE, draw, screenFire);
 		}
 		fadeToBlack(draw);
 
@@ -1763,14 +1764,37 @@ public class World implements AlienServices, Disposable {
 	}
 
 	/**
-	 * wait4fire in s195: until fire is down (or the time is up; negative for
+	 * Fire on one of the screens around a level. Unlike the original (which
+	 * only asks whether fire is down) a press only counts once fire has been
+	 * up since the screen appeared, so a press from before it - the jump into
+	 * the exit, or a child hammering the button - can't skip it.
+	 */
+	private final class ScreenFire {
+		private boolean wasUp;
+
+		boolean pressed() {
+			if (!fireHeld()) {
+				wasUp = true;
+				return false;
+			}
+			return wasUp;
+		}
+	}
+
+	/**
+	 * wait4fire in s195: until fire is pressed (or the time is up; negative for
 	 * no limit), then two frames, then until it's let go.
 	 */
 	private void waitForFire(int frames, Runnable draw) {
-		for (int f = 0; (frames < 0 || f < frames) && !fireHeld(); f++) {
+		waitForFire(frames, draw, new ScreenFire());
+	}
+
+	/** As above, on a screen that has been waiting for fire already. */
+	private void waitForFire(int frames, Runnable draw, ScreenFire fire) {
+		for (int f = 0; (frames < 0 || f < frames) && !fire.pressed(); f++) {
 			frame(draw);
 		}
-		if (fireHeld()) {
+		if (fire.pressed()) {
 			frame(draw);
 			frame(draw);
 			while (fireHeld()) {
