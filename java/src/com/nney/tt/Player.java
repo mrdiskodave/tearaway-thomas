@@ -779,7 +779,9 @@ public class Player {
 	// ROPE MODE
 
 	private void perhapsStartRopeMode() {
-		if (mode == Mode.AIR) {
+		// standing or in the air, as walk_mode in s195 (on a lift the original
+		// is in boblift_mode, which doesn't look for ropes)
+		if (mode == Mode.WALK || mode == Mode.AIR) {
 			// start rope?
 			if (jdy != 0 && testForVerticalRope(0) && ropeLatch.can(srv.getFrameNumber())) {
 				// The original flipped goLeft here and not on mode exit.
