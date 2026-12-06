@@ -17,15 +17,32 @@ public final class GameMap implements Iterable<Coord> {
 	 */
 	private static final Box DEFAULT_BOUNDS = Box.fromTopLeftAndSize(0, 0, 256, 128);
 
+	/** The map's extent in pixels: {@link #boundsInBlocks} times the block size. */
 	private final Box boundsInPixels;
 
+	/**
+	 * The blocks, indexed <code>[row][column]</code> from the top left of
+	 * the map, which is not necessarily map coordinate 0,0.
+	 */
 	private final short[][] map;
+
+	/** Add to a map x to get a column in {@link #map}. */
 	private final int ax;
+
+	/** Add to a map y to get a row in {@link #map}. */
 	private final int ay;
+
+	/** Width in blocks. */
 	private final int w;
+
+	/** Height in blocks. */
 	private final int h;
-	private Coord topLeft;
-	private Box boundsInBlocks;
+
+	/** Map coordinates of the top left block. */
+	private final Coord topLeft;
+
+	/** The map's extent in blocks, in map coordinates. */
+	private final Box boundsInBlocks;
 
 	public Box boundsInBlocks() {
 		return boundsInBlocks;
