@@ -167,7 +167,10 @@ public final class GameMap implements Iterable<Coord> {
 		dd.write("content");
 		dd.beginArray();
 		for (int y = 0; y < h; y++) {
-			dd.write(TextMapRle.pack(map[y], 0, w));
+			// leave off trailing zeros: a loaded map starts as all zeros
+			int used = w;
+			while (used > 0 && map[y][used - 1] == 0) used--;
+			dd.write(TextMapRle.pack(map[y], 0, used));
 		}
 		dd.end();
 		dd.end();
