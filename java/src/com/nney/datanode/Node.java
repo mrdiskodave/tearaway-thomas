@@ -42,16 +42,16 @@ public interface Node {
 	Node requireField(String fieldName) throws DataException;
 
 	/**
-	 * Assuming this item is an object (AKA map AKA hash), check if it contains
-	 * the named entry.
-	 * 
+	 * Check whether this item is an object (AKA map AKA hash) containing the
+	 * named entry.
+	 *
 	 * @param fieldName
 	 *            The name of the field to check for.
-	 * @return <code>true</code> if it exists and <code>false</code> otherwise.
-	 * @throws DataException
-	 *             If the item is not an object.
+	 * @return <code>true</code> if it is an object with that entry, and
+	 *         <code>false</code> otherwise, including when it is not an
+	 *         object at all.
 	 */
-	boolean fieldExists(String fieldName) throws DataException;
+	boolean fieldExists(String fieldName);
 
 	// enquiry about plain old basic types follows
 	// (they throw if type conversion is not possible and never return null)

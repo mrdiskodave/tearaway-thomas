@@ -47,7 +47,7 @@ public abstract class NodeImpl implements Node {
 	}
 
 	@Override
-	public boolean fieldExists(String fieldName) throws DataException {
+	public boolean fieldExists(String fieldName) {
 		return false;
 	}
 
