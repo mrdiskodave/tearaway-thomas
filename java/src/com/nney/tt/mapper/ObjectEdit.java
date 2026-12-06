@@ -61,13 +61,15 @@ class ObjectEdit extends SymmetricalUndoRedo {
 	}
 
 	@Override
-	protected boolean swap() {
-		if (cs.isEmpty()) return false;
+	protected void swap() {
 		for (Content c : cs) {
 			c.swap();
 		}
 		object.onPropUpdate();
-		return true;
+	}
+
+	boolean isEmpty() {
+		return cs.isEmpty();
 	}
 
 	HasProps beingEditted() {

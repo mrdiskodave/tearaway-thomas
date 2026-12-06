@@ -62,17 +62,22 @@ public class SavedMapBlock {
 		}
 	}
 
-	public boolean eorMap(Coord mapPos, GameMap gameMap) {
-		int r = 0;
+	public void eorMap(Coord mapPos, GameMap gameMap) {
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				Coord m = mapPos.copyAndAdd(x, y);
-				int edit = get(x, y);
-				gameMap.setBlock(m, gameMap.getBlock(m) ^ edit);
-				r |= edit;
+				gameMap.setBlock(m, gameMap.getBlock(m) ^ get(x, y));
 			}
 		}
-		return r != 0;
+	}
+
+	public boolean isZero() {
+		for (short[] row : z) {
+			for (short s : row) {
+				if (s != 0) return false;
+			}
+		}
+		return true;
 	}
 
 	public SavedMapBlock copy() {

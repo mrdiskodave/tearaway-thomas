@@ -38,12 +38,8 @@ class UndoControler {
 		if (u == null) {
 			throw new InvalidParameterException();
 		}
-		if (u.redo()) {
-			add(u);
-		}
-		else {
-			System.out.println("Nothing changed");
-		}
+		u.redo();
+		add(u);
 	}
 
 	/**

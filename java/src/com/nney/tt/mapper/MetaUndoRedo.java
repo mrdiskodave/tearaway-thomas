@@ -12,12 +12,10 @@ public class MetaUndoRedo implements UndoRedo {
 	}
 
 	@Override
-	public boolean redo() {
-		boolean doneSomething = false;
+	public void redo() {
 		for (UndoRedo item : ListUtil.reversed(items)) {
-			doneSomething |= item.redo();
+			item.redo();
 		}
-		return doneSomething;
 	}
 
 	@Override

@@ -2,8 +2,8 @@ package com.nney.tt.mapper;
 
 public abstract class SymmetricalUndoRedo implements UndoRedo {
 	@Override
-	public boolean redo() {
-		return swap();
+	public void redo() {
+		swap();
 	}
 
 	@Override
@@ -12,5 +12,5 @@ public abstract class SymmetricalUndoRedo implements UndoRedo {
 
 	}
 
-	abstract protected boolean swap();
+	abstract protected void swap();
 }

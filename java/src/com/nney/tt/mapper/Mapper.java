@@ -514,20 +514,10 @@ public class Mapper implements ButtonPressServices {
 		validateAlien(alien);
 		load(alien);
 		setSelectedAlien(alien);
-		UndoRedo u = new UndoRedo() {
-			@Override
-			public boolean redo() {
-				reinstate(alien);
-				setSelectedAlien(alien);
-				return true;
-			}
-
-			@Override
-			public void undo() {
-				deleteAlien(alien);
-			}
-		};
-		undoControler.add(u);
+		undoControler.add(UndoRedo.of(() -> {
+			reinstate(alien);
+			setSelectedAlien(alien);
+		}, () -> deleteAlien(alien)));
 	}
 
 	public void load(Alien alien) {
@@ -1030,23 +1020,13 @@ public class Mapper implements ButtonPressServices {
 		return marked.copy();
 	}
 
-	public void removePredicatedAliensWithUndo(final AlienPredicate ap) {
-		undoControler.redoThenAdd(new UndoRedo() {
-			private List<Alien> lost;
-
-			@Override
-			public void undo() {
-				for (Alien a : lost) {
-					reinstate(a);
-				}
-			}
-
-			@Override
-			public boolean redo() {
-				lost = removePredicatedAliens(ap);
-				return !lost.isEmpty();
-			}
-		});
+	public void removePredicatedAliensWithUndo(AlienPredicate ap) {
+		List<Alien> lost = getAliens().stream().filter(ap::is).toList();
+		if (lost.isEmpty()) {
+			System.out.println("Nothing changed");
+			return;
+		}
+		undoControler.redoThenAdd(UndoRedo.of(() -> getAliens().removeAll(lost), () -> lost.forEach(this::reinstate)));
 	}
 
 	private void findBlock(int dir) {
@@ -1687,8 +1667,10 @@ public class Mapper implements ButtonPressServices {
 		HasProps a = alienEdit.beingEditted();
 		validateAlien(a);
 		alienEdit.removeMatching();
-		alienEdit.swap();
-		undoControler.redoThenAdd(alienEdit);
+		if (!alienEdit.isEmpty()) {
+			alienEdit.swap();
+			undoControler.redoThenAdd(alienEdit);
+		}
 		alienEdit = null;
 
 		squashNext.set(true);
@@ -1722,19 +1704,10 @@ public class Mapper implements ButtonPressServices {
 
 	private void deleteSelectedAlien() {
 		final Alien a = getSelectedAlien();
-		undoControler.redoThenAdd(new UndoRedo() {
-			@Override
-			public void undo() {
-				reinstate(a);
-				setSelectedAlien(a);
-			}
-
-			@Override
-			public boolean redo() {
-				deleteAlien(a);
-				return true;
-			}
-		});
+		undoControler.redoThenAdd(UndoRedo.of(() -> deleteAlien(a), () -> {
+			reinstate(a);
+			setSelectedAlien(a);
+		}));
 	}
 
 	private void copySelectedAlien() {
@@ -1755,7 +1728,7 @@ public class Mapper implements ButtonPressServices {
 
 	private void submitMapEdit(MapEdit u) {
 		assert u != null;
-		undoControler.redoThenAdd(u);
+		if (!u.isEmpty()) undoControler.redoThenAdd(u);
 	}
 
 	public void pasteAliens() {
@@ -1971,21 +1944,12 @@ public class Mapper implements ButtonPressServices {
 		final SavedMapBlockWithPosition capture = cap == null ? null : new SavedMapBlockWithPosition(cap, gameMap);
 
 		// now here is we change the map:
-		undoControler.redoThenAdd(new UndoRedo() {
-			@Override
-			public boolean redo() {
-				changeMapBounds(nBounds);
-				return true;
+		undoControler.redoThenAdd(UndoRedo.of(() -> changeMapBounds(nBounds), () -> {
+			changeMapBounds(oBounds);
+			if (capture != null) {
+				capture.restore(gameMap);
 			}
-
-			@Override
-			public void undo() {
-				changeMapBounds(oBounds);
-				if (capture != null) {
-					capture.restore(gameMap);
-				}
-			}
-		});
+		}));
 
 		for (Alien a : getAliens()) {
 			startObjectEdit(a);
@@ -2042,19 +2006,6 @@ public class Mapper implements ButtonPressServices {
 		}
 		catch (ExitException ex) {
 		}
-	}
-
-	public List<Alien> removePredicatedAliens(AlienPredicate ap) {
-		List<Alien> lost = new ArrayList<>();
-		List<Alien> as = getAliens();
-		for (Iterator<Alien> iterator = as.iterator(); iterator.hasNext();) {
-			Alien alien = iterator.next();
-			if (ap.is(alien)) {
-				iterator.remove();
-				lost.add(alien);
-			}
-		}
-		return lost;
 	}
 
 	// problem:

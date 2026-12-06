@@ -7,11 +7,27 @@ public interface UndoRedo {
 	/**
 	 * Do the action.
 	 */
-	boolean redo();
+	void redo();
 
 	/**
 	 * Undo the action.
 	 */
 	void undo();
 
+	/**
+	 * An action made of two pieces of code.
+	 */
+	static UndoRedo of(Runnable redo, Runnable undo) {
+		return new UndoRedo() {
+			@Override
+			public void redo() {
+				redo.run();
+			}
+
+			@Override
+			public void undo() {
+				undo.run();
+			}
+		};
+	}
 }

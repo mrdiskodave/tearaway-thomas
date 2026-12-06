@@ -29,8 +29,11 @@ public class MapEdit extends SymmetricalUndoRedo {
 	}
 
 	@Override
-	public boolean swap() {
-		if (c == null) return false;
-		return smb.eorMap(c, gameMap);
+	public void swap() {
+		smb.eorMap(c, gameMap);
+	}
+
+	boolean isEmpty() {
+		return c == null || smb.isZero();
 	}
 }
