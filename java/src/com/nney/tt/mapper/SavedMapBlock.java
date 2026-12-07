@@ -4,10 +4,10 @@ import com.nney.tt.geom.Box;
 import com.nney.tt.geom.Coord;
 import com.nney.tt.map.GameMap;
 
-public class SavedMapBlock {
+class SavedMapBlock {
 	private final short[][] z;
-	public final int w;
-	public final int h;
+	final int w;
+	final int h;
 
 	private SavedMapBlock(int w, int h) {
 		this.w = w;
@@ -15,15 +15,15 @@ public class SavedMapBlock {
 		this.z = new short[h][w];
 	}
 
-	public static SavedMapBlock fromMap(Box rectangle, GameMap gameMap) {
+	static SavedMapBlock fromMap(Box rectangle, GameMap gameMap) {
 		SavedMapBlock answer = new SavedMapBlock(rectangle.width(), rectangle.height());
 		answer.read(rectangle.topLeft(), gameMap);
 		return answer;
 	}
 
-	public static SavedMapBlock fromSolid(int w, int h, int b) {
+	static SavedMapBlock fromSolid(int w, int h, int b) {
 		SavedMapBlock answer = new SavedMapBlock(w, h);
-		if (b != 0) answer.fill(b);
+		answer.fill(b);
 		return answer;
 	}
 
@@ -44,7 +44,7 @@ public class SavedMapBlock {
 		}
 	}
 
-	public void write(Coord mapPos, GameMap gameMap) {
+	void write(Coord mapPos, GameMap gameMap) {
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				Coord m = mapPos.copyAndAdd(x, y);
@@ -53,7 +53,7 @@ public class SavedMapBlock {
 		}
 	}
 
-	public void eorUs(Coord mapPos, GameMap gameMap) {
+	void eorUs(Coord mapPos, GameMap gameMap) {
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				Coord m = mapPos.copyAndAdd(x, y);
@@ -62,7 +62,7 @@ public class SavedMapBlock {
 		}
 	}
 
-	public void eorMap(Coord mapPos, GameMap gameMap) {
+	void eorMap(Coord mapPos, GameMap gameMap) {
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				Coord m = mapPos.copyAndAdd(x, y);
@@ -71,7 +71,7 @@ public class SavedMapBlock {
 		}
 	}
 
-	public boolean isZero() {
+	boolean isZero() {
 		for (short[] row : z) {
 			for (short s : row) {
 				if (s != 0) return false;
@@ -80,7 +80,7 @@ public class SavedMapBlock {
 		return true;
 	}
 
-	public SavedMapBlock copy() {
+	SavedMapBlock copy() {
 		SavedMapBlock answer = new SavedMapBlock(w, h);
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
@@ -90,7 +90,7 @@ public class SavedMapBlock {
 		return answer;
 	}
 
-	public void fill(int currentBlock) {
+	private void fill(int currentBlock) {
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				set(x, y, currentBlock);
@@ -98,7 +98,7 @@ public class SavedMapBlock {
 		}
 	}
 
-	public int size() {
+	int size() {
 		return w * h;
 	}
 
