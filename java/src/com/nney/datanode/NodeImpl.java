@@ -19,9 +19,9 @@ public abstract class NodeImpl implements Node {
 	@Override
 	public int requireInt() throws DataException {
 		try {
-			return (int) requireLong();
+			return Math.toIntExact(requireLong());
 		}
-		catch (DataException e) {
+		catch (DataException | ArithmeticException e) {
 			throw new DataException("int expected");
 		}
 	}
