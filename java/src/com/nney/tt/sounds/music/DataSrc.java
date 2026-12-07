@@ -1,5 +1,7 @@
 package com.nney.tt.sounds.music;
 
+import java.util.Arrays;
+
 public class DataSrc {
 	public static class Broken extends RuntimeException {
 		private static final long serialVersionUID = 1L;
@@ -23,14 +25,6 @@ public class DataSrc {
 
 	public int length() {
 		return data.length;
-	}
-
-	private static byte[] extract(byte[] b, int p, int l) {
-		byte[] z = new byte[l];
-		for (int x = 0; x < l; x++) {
-			z[x] = b[x + p];
-		}
-		return z;
 	}
 
 	public int unsignedByte(int p) {
@@ -68,7 +62,7 @@ public class DataSrc {
 
 	public byte[] rawData(int p, int l) {
 		check(p, l);
-		return extract(data, p, l);
+		return Arrays.copyOfRange(data, p, p + l);
 	}
 
 	public DataSrc subDataSrc(int p) {
