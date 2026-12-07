@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compiles everything (tests and sandbox too) and runs the tests with JUnit 4.
+# Compiles everything, tests included, and runs the tests with JUnit 4.
 # Needs only a JDK (21 or later).
 #   ./test.sh               all the tests
 #   ./test.sh Coroutine Map only test classes whose name contains one of these

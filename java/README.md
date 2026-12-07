@@ -56,7 +56,7 @@ Both need only a JDK (21 or later) and produce `tearaway-thomas.jar`.
     ./test.sh              (Git Bash on Windows, or macOS / Linux)
     ./test.sh Coroutine    only the test classes with that in their name
 
-Compiles everything, tests and sandbox included, and runs the tests with
+Compiles everything, tests included, and runs the tests with
 JUnit 4 (in `lib/`). The tests are written JUnit 3 style: classes that extend
 `TestCase`. VS Code's test runner can run them too.
 
