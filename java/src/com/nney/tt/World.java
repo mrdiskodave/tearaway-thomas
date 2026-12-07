@@ -112,22 +112,6 @@ public class World implements AlienServices, Disposable {
 		configuredPerformIntro = false;
 	}
 
-	// 36 0x38,3c 3a 00
-	//
-	// lvl13 : 0x32 spinning lift
-
-	// 8 map+code: needs lift 0
-	// 9 map+code: needs lift 0
-	// 10 ok
-	// 11 map+code: needs lift 101
-	// 12 map: secret area visible
-	// 13 map|code: fall through??
-	// 14 ok
-	// 15 the gallery:
-	// -- map: wall priority
-
-	// TODO: code balloon man
-
 	// Disposable:
 	private HeadUpDisplay hud;
 
